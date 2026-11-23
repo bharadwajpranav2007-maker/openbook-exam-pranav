@@ -1,0 +1,82 @@
+:root {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --surface-3: #f8fafc;
+  --border: #dbe3ee;
+  --border-strong: #b8c5d9;
+  --text: #182230;
+  --text-muted: #546273;
+  --text-inverse: #ffffff;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-active: #3730a3;
+  --accent-subtle: #e0e7ff;
+  --accent-contrast: #ffffff;
+  --success: #166534;
+  --success-bg: #dcfce7;
+  --warning: #92400e;
+  --warning-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --info: #1d4ed8;
+  --info-bg: #dbeafe;
+  --focus: #6366f1;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --shadow-overlay: 0 16px 48px rgba(15, 23, 42, 0.18);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --line: 1.5;
+  --transition: 160ms ease;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1726;
+  --surface: #172235;
+  --surface-2: #22314a;
+  --surface-3: #1b2940;
+  --border: #31465f;
+  --border-strong: #456282;
+  --text: #edf3ff;
+  --text-muted: #bfd0e3;
+  --text-inverse: #0f1726;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-active: #c7d2fe;
+  --accent-subtle: rgba(129, 140, 248, 0.18);
+  --accent-contrast: #111827;
+  --success: #86efac;
+  --success-bg: rgba(34, 197, 94, 0.16);
+  --warning: #fcd34d;
+  --warning-bg: rgba(245, 158, 11, 0.16);
+  --danger: #fca5a5;
+  --danger-bg: rgba(239, 68, 68, 0.16);
+  --info: #93c5fd;
+  --info-bg: rgba(59, 130, 246, 0.16);
+  --focus: #a5b4fc;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.22);
+  --shadow-overlay: 0 20px 56px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --transition: 0ms; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

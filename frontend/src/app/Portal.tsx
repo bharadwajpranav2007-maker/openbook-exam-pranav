@@ -4,6 +4,10 @@ import { Student } from '../features/exam/Student'
 import { Diagnostics } from './App'
 import { navigate } from './route'
 import { ApiError, api, useAction } from './api'
+import { Banner, ErrorState } from '../components/feedback'
+import { Button, Card, CardBody } from '../components/ui/primitives'
+import { TextInput } from '../components/ui/forms'
+import { AppShell, StudentShell } from '../components/layout'
 
 type User = { id: number; role: 'lecturer' | 'student'; username: string }
 export function Portal() {
@@ -29,98 +33,50 @@ export function Portal() {
       window.removeEventListener('openbook-session-expired', expire)
     }
   }, [sessionCheck])
-  if (sessionUnavailable)
-    return (
-      <section className="sign-in">
-        <h1>OpenBook</h1>
-        <p role="alert">The examination service is temporarily unavailable.</p>
-        <button
-          onClick={() => {
-            setSessionUnavailable(false)
-            setSessionCheck((previous) => previous + 1)
-          }}
-        >
-          Retry connection
-        </button>
-      </section>
-    )
-  if (user === undefined) return <p role="status">Checking session…</p>
-  return (
-    <>
-      {user ? (
-        <>
-          <header className="session-bar">
-            <a
-              className="wordmark"
-              href="/"
-              onClick={(e) => {
-                e.preventDefault()
-                navigate('/')
-              }}
-            >
-              OpenBook
-            </a>
-            <span>
-              {user.username} · {user.role}
-            </span>
-            <button
-              disabled={busy}
-              onClick={() =>
-                void run(async () => {
-                  await api('/logout', 'POST')
-                  setUser(null)
-                  navigate('/')
-                })
-              }
-            >
-              Sign out
-            </button>
-          </header>
-          {user.role === 'lecturer' ? <Lecturer /> : <Student />}
-        </>
-      ) : (
-        <section className="sign-in">
-          <h1>OpenBook</h1>
-          <p className="description">Computer-based open-book examinations</p>
-          <h2>Sign in</h2>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              void run(async () => {
-                const u = await api<User>('/login', 'POST', {
-                  username,
-                  password,
-                })
-                setPassword('')
-                setUser(u)
-              })
-            }}
-          >
-            <label>
-              Username
-              <input
-                required
-                autoComplete="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
-            </label>
-            <label>
-              Password
-              <input
-                required
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
-            <button disabled={busy}>Sign in</button>
-          </form>
-          <Diagnostics />
-        </section>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </>
-  )
+
+  const signOut = () => void run(async () => { await api('/logout', 'POST'); setUser(null); navigate('/') })
+
+  if (sessionUnavailable) {
+    return <div className="auth-shell"><Card className="auth-card"><CardBody>
+      <h1 data-page-heading tabIndex={-1}>OpenBook</h1>
+      <p className="muted">Computer-based open-book examinations</p>
+      <ErrorState message="The examination service is temporarily unavailable." retry={() => { setSessionUnavailable(false); setSessionCheck((p) => p + 1) }} />
+    </CardBody></Card></div>
+  }
+  if (user === undefined) return <div className="auth-shell"><Card className="auth-card"><CardBody><p role="status">Checking session…</p></CardBody></Card></div>
+
+  if (user) {
+    const shell = user.role === 'lecturer'
+      ? <AppShell user={user} onSignOut={signOut} nav={[
+          { to: '/', label: 'Dashboard', match: (p) => p === '/' || p.startsWith('/courses') },
+        ]}>
+        <Lecturer />
+      </AppShell>
+      : <StudentShell user={user} onSignOut={signOut}><Student /></StudentShell>
+    return <>{shell}{error && <div className="floating-alert"><Banner tone="danger">{error}</Banner></div>}</>
+  }
+
+  return <div className="auth-shell">
+    <Card className="auth-card"><CardBody className="auth-body">
+      <div>
+        <p className="eyebrow">OpenBook</p>
+        <h1 data-page-heading tabIndex={-1}>Sign in</h1>
+        <p className="muted">Computer-based open-book examinations</p>
+      </div>
+      <form className="stack" onSubmit={(e) => {
+        e.preventDefault()
+        void run(async () => {
+          const u = await api<User>('/login', 'POST', { username, password })
+          setPassword('')
+          setUser(u)
+        })
+      }}>
+        <TextInput label="Username" required autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+        <TextInput label="Password" required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        {error && <Banner tone="danger">{error}</Banner>}
+        <Button variant="primary" disabled={busy} block>{busy ? 'Signing in…' : 'Sign in'}</Button>
+      </form>
+      <Diagnostics />
+    </CardBody></Card>
+  </div>
 }
